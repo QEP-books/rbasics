@@ -1,0 +1,16 @@
+# Build every data set of the book ---------------------------------------------
+#
+# Each script simulates one study and writes its files to data/. Each one
+# sets its own seed, so the order does not matter and the files are the same
+# every time. Run from the project folder (open rbasics.Rproj).
+
+scripts <- c("data-raw/plants.R", "data-raw/vegetation.R", "data-raw/growth.R",
+             "data-raw/mortality.R", "data-raw/reproduction.R",
+             "data-raw/mesocosm.R")
+
+for (script in scripts) {
+  # local = new.env() keeps the objects of each script out of the session
+  source(script, local = new.env())
+}
+
+list.files("data", pattern = "\\.csv$")

@@ -1,0 +1,17 @@
+"tank","position","nutrients","pesticide","volume_l"
+"T01","A1","added","control",1000
+"T02","A2","control","applied",1000
+"T03","A3","control","control",1000
+"T04","A4","control","control",1000
+"T05","B1","added","control",1000
+"T06","B2","control","control",1000
+"T07","B3","added","applied",1000
+"T08","B4","added","applied",1000
+"T09","C1","control","applied",1000
+"T10","C2","added","applied",1000
+"T11","C3","added","control",1000
+"T12","C4","control","control",1000
+"T13","D1","control","applied",1000
+"T14","D2","added","applied",1000
+"T15","D3","added","control",1000
+"T16","D4","control","applied",1000

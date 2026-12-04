@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use these materials, please cite the book."
+title: "R Basics for Quantitative Ecology: companion materials"
+authors:
+  - family-names: Amador
+    given-names: Pablo
+    affiliation: Universitat de València
+  - family-names: Rico
+    given-names: Andreu
+    affiliation: Universitat de València
+version: 1.0.0
+preferred-citation:
+  type: book
+  title: "R Basics for Quantitative Ecology: From First Steps to Generalized Linear Mixed Models in the Age of AI"
+  authors:
+    - family-names: Amador
+      given-names: Pablo
+    - family-names: Rico
+      given-names: Andreu
+  collection-title: Quantitative Ecology in Practice
+  year: 2027
