@@ -13,7 +13,7 @@ console:
 
 ```r
 install.packages("usethis")
-usethis::use_course("QEP-ORG/rbasics")
+usethis::use_course("QEP-books/rbasics")
 ```
 
 R asks where to save the folder, downloads it and opens it as an RStudio
