@@ -16,8 +16,11 @@ install.packages("usethis")
 usethis::use_course("QEP-books/rbasics")
 ```
 
-R asks where to save the folder, downloads it and opens it as an RStudio
-project. If you prefer, download the ZIP file from the green *Code* button of
+R proposes a folder (usually your Desktop) and asks whether to proceed.
+Read the options before typing a number: usethis shuffles the answers and
+their wording every time, on purpose. To choose the folder yourself, use
+`usethis::use_course("QEP-books/rbasics", destdir = "~/Documents")`. R then
+downloads the project and opens it in RStudio. If you prefer, download the ZIP file from the green *Code* button of
 this page, unzip it and double-click `rbasics.Rproj`.
 
 Install the packages of the book once:
