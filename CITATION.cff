@@ -5,9 +5,6 @@ authors:
   - family-names: Amador
     given-names: Pablo
     affiliation: Universitat de València
-  - family-names: Rico
-    given-names: Andreu
-    affiliation: Universitat de València
 version: 1.0.0
 preferred-citation:
   type: book
@@ -15,7 +12,5 @@ preferred-citation:
   authors:
     - family-names: Amador
       given-names: Pablo
-    - family-names: Rico
-      given-names: Andreu
   collection-title: Quantitative Ecology in Practice
   year: 2027

@@ -85,6 +85,8 @@ height_june * c(10, 1)
 
 height_june * c(10, 1, 1)
 
+# ---- Recycling gives no warning when lengths are multiples -----------------
+
 height_may > 40
 height_may[height_may > 40]
 

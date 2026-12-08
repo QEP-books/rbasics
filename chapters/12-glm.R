@@ -30,6 +30,69 @@ m_mort <- glm(cbind(dead, alive) ~ concentration, family = binomial,
               data = mortality)
 summary(m_mort)
 
+# Table of the book
+cf <- summary(m_mort)$coefficients
+book_table(data.frame(
+  element = c("Estimate: (Intercept)", "Estimate: concentration",
+              "Std. Error", "z value", "Pr(>|z|)", "Null deviance",
+              "Residual deviance", "AIC"),
+  meaning = c("Logit of the probability of death at concentration 0 (the controls)",
+              "Change in the logit of the probability of death for each 1 mg/L: the slope of the straight line on the logit scale",
+              "Standard error of each estimate: its uncertainty",
+              "Estimate divided by its standard error",
+              "p-value: probability of a z value at least this far from 0 if the true coefficient were 0",
+              "Deviance of a model with only an intercept (the same probability in every beaker), with its degrees of freedom",
+              "Deviance of the fitted model; the drop from the null deviance is what concentration explains",
+              "Akaike information criterion, for comparing models fitted to the same data (lower is better)"),
+  value = c(sprintf("%.2f (probability %.3f)", cf[1, 1], plogis(cf[1, 1])),
+            sprintf("%.3f per mg/L", cf[2, 1]),
+            sprintf("%.3f and %.3f", cf[1, 2], cf[2, 2]),
+            sprintf("%.1f and %.1f", cf[1, 3], cf[2, 3]),
+            "< 0.001 for both",
+            sprintf("%.1f on %d df", m_mort$null.deviance, m_mort$df.null),
+            sprintf("%.1f on %d df", m_mort$deviance, m_mort$df.residual),
+            sprintf("%.1f", AIC(m_mort)))),
+  labels = c(element = "Element", meaning = "What it means", value = "In this model"))
+
+# Figure of the book
+library(patchwork)
+b0 <- coef(m_mort)[1]; b1 <- coef(m_mort)[2]; lc <- -b0 / b1
+curve_df <- data.frame(concentration = seq(0, 10, by = 0.1))
+curve_df$logit <- b0 + b1 * curve_df$concentration
+emp <- transform(mortality, logit = qlogis((dead + 0.5) / (exposed + 1)))
+pa <- ggplot(curve_df, aes(concentration, logit)) +
+  geom_hline(yintercept = 0, colour = "grey75") +
+  geom_point(data = emp, colour = "#21908C", alpha = 0.6,
+             position = position_jitter(width = 0.12, height = 0, seed = 1)) +
+  geom_line(colour = "#440154", linewidth = 0.9) +
+  annotate("point", x = 0, y = b0, size = 3, colour = "#440154") +
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 0.3, y = b0 - 0.55, hjust = 0, size = 3,
+           label = sprintf("Intercept = %.2f", b0)) +
+  annotate("segment", x = 2, xend = 4, y = b0 + 2 * b1, yend = b0 + 2 * b1,
+           linetype = "dashed") +
+  annotate("segment", x = 4, xend = 4, y = b0 + 2 * b1, yend = b0 + 4 * b1,
+           linetype = "dashed") +
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 4.2, y = b0 + 3 * b1, hjust = 0, size = 3,
+           label = sprintf("Slope = %.2f per mg/L
+(rise of %.2f in 2 mg/L)", b1, 2 * b1)) +
+  annotate("point", x = lc, y = 0, size = 3, shape = 21, fill = "white") +
+  labs(x = "Concentration (mg/L)", y = "Logit of p(death)", title = "(a) Logit scale")
+pb <- ggplot(curve_df, aes(concentration, plogis(logit))) +
+  geom_hline(yintercept = 0.5, colour = "grey75") +
+  geom_point(data = mortality, aes(y = dead / exposed), colour = "#21908C", alpha = 0.6,
+             position = position_jitter(width = 0.12, height = 0, seed = 1)) +
+  geom_line(colour = "#440154", linewidth = 0.9) +
+  annotate("point", x = 0, y = plogis(b0), size = 3, colour = "#440154") +
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 0.3, y = plogis(b0) + 0.2, hjust = 0, size = 3,
+           label = sprintf("plogis(intercept) = %.2f", plogis(b0))) +
+  annotate("segment", x = lc, xend = lc, y = 0, yend = 0.5, linetype = "dashed") +
+  annotate("point", x = lc, y = 0.5, size = 3, shape = 21, fill = "white") +
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = lc + 0.25, y = 0.42, hjust = 0, size = 3,
+           label = sprintf("LC50 = %.1f mg/L", lc)) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Concentration (mg/L)", y = "Probability of death", title = "(b) Probability scale")
+pa + pb
+
 plogis(coef(m_mort)[1])
 exp(coef(m_mort)[2])
 
@@ -58,6 +121,8 @@ ggplot(mortality, aes(x = concentration, y = dead / exposed)) +
 
 m_wrong <- glm(dead / exposed ~ concentration, family = binomial,
                data = mortality)
+
+# ---- Proportions and counts need their denominators ------------------------
 
 cbind(correct = summary(m_mort)$coefficients[, "Std. Error"],
       no_denominator = summary(m_wrong)$coefficients[, "Std. Error"])

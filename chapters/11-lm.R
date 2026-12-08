@@ -33,7 +33,52 @@ exp(10 * coef(m_light)["light50"])
 
 summary(m_light)
 
+# Table of the book
+cf <- summary(m_light)$coefficients
+sm <- summary(m_light)
+book_table(data.frame(
+  element = c("Residuals", "Estimate", "Std. Error", "t value", "Pr(>|t|)",
+              "Residual standard error", "Multiple R-squared",
+              "F-statistic"),
+  meaning = c("Distribution of the residuals (observed minus fitted): should be roughly symmetric around 0",
+              "Estimated coefficient: the intercept (log height at 50 % light) and the slope (change in log height per 1 % of light)",
+              "Standard error of the estimate: how much it would vary between samples",
+              "Estimate divided by its standard error: how many SEs it lies from 0",
+              "p-value: probability of a t value at least this far from 0 if the true coefficient were 0",
+              "Estimate of sigma, the SD of the deviations around the line, with its degrees of freedom (n minus the number of coefficients)",
+              "Proportion of the variance of the response explained by the model (adjusted: penalised for the number of predictors)",
+              "Test of the whole model against a model with only an intercept"),
+  value = c("Median close to 0",
+            sprintf("%.3f and %.4f", cf[1, 1], cf[2, 1]),
+            sprintf("%.3f and %.4f", cf[1, 2], cf[2, 2]),
+            sprintf("%.1f and %.1f", cf[1, 3], cf[2, 3]),
+            "< 0.001 for both",
+            sprintf("%.3f on %d df", sm$sigma, sm$df[2]),
+            sprintf("%.3f", sm$r.squared),
+            sprintf("%.1f on 1 and %d df", sm$fstatistic[1], sm$df[2]))),
+  labels = c(element = "Element", meaning = "What it means", value = "In this model"))
+
 confint(m_light)
+
+# ---- Effect sizes rather than p-values -------------------------------------
+
+set.seed(11)
+one_experiment <- function(n = 4, effect = 0.4, sd = 0.35) {
+  low <- rnorm(n, mean = 1.2, sd = sd)
+  high <- rnorm(n, mean = 1.2 + effect, sd = sd)
+  test <- t.test(high, low)
+  c(estimate = mean(high) - mean(low), p = test$p.value,
+    lower = test$conf.int[1], upper = test$conf.int[2])
+}
+sims <- as.data.frame(t(replicate(5000, one_experiment())))
+c(power = mean(sims$p < 0.05),
+  mean_estimate_all = mean(sims$estimate),
+  mean_estimate_significant = mean(sims$estimate[sims$p < 0.05]),
+  ci_contains_truth = mean(sims$lower <= 0.4 & sims$upper >= 0.4))
+
+# Values used in the text of the book
+pw <- mean(sims$p < 0.05)
+exag <- mean(sims$estimate[sims$p < 0.05]) / 0.4
 
 # ---- Factors: differences between groups -----------------------------------
 
@@ -51,6 +96,8 @@ head(model.matrix(m_food), 4)
 m_add <- lm(growth ~ ftemp + food, data = growth)
 m_int <- lm(growth ~ ftemp * food, data = growth)
 coef(m_int)
+
+# ---- Main effects in a model with an interaction ---------------------------
 
 anova(m_add, m_int)
 

@@ -2,7 +2,7 @@
 
 Code, data and solutions of the book *R Basics for Quantitative Ecology:
 From First Steps to Generalized Linear Mixed Models in the Age of AI*, by
-Pablo Amador and Andreu Rico (collection *Quantitative Ecology in
+Pablo Amador (collection *Quantitative Ecology in
 Practice*).
 
 ## Getting started
@@ -22,6 +22,11 @@ their wording every time, on purpose. To choose the folder yourself, use
 `usethis::use_course("QEP-books/rbasics", destdir = "~/Documents")`. R then
 downloads the project and opens it in RStudio. If you prefer, download the ZIP file from the green *Code* button of
 this page, unzip it and double-click `rbasics.Rproj`.
+
+A new RStudio window opens on the project, with the editor still empty.
+The project name, **rbasics**, appears at the top right, and the **Files**
+pane (bottom right) lists the folders `chapters`, `data`, `solutions`...
+Click on `chapters` and then on a script to open it.
 
 Install the packages of the book once:
 
