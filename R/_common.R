@@ -1,6 +1,14 @@
 # Settings shared by every chapter of the book.
 # Each chapter script runs source("R/_common.R") at the top.
 
+# Messages, warnings and errors in English, as they appear in the book.
+# Delete these lines if you prefer them in the language of your computer.
+if (exists("Sys.setLanguage")) {
+  invisible(Sys.setLanguage("en"))
+} else {
+  Sys.setenv(LANGUAGE = "en")
+}
+
 library(ggplot2)
 
 options(

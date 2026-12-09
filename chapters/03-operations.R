@@ -93,9 +93,6 @@ height_may[height_may > 40]
 height_may[which(height_may > 40)]
 height_may[!is.na(height_may) & height_may > 40]
 
-0.1 + 0.2 == 0.3
-isTRUE(all.equal(0.1 + 0.2, 0.3))
-
 # ---- Interpretation --------------------------------------------------------
 
 # Values used in the text of the book

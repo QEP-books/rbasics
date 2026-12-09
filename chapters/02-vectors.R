@@ -85,7 +85,5 @@ sum(is.na(height))
 
 # ---- Checks ----------------------------------------------------------------
 
-length(height); length(light); length(habitat); length(flowering)
-class(height); class(light); class(habitat); class(flowering)
-sum(is.na(height)); sum(is.na(light))
-range(light)
+length(height); class(habitat)
+sum(is.na(height)); range(light)
