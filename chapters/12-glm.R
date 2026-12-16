@@ -66,13 +66,13 @@ pa <- ggplot(curve_df, aes(concentration, logit)) +
              position = position_jitter(width = 0.12, height = 0, seed = 1)) +
   geom_line(colour = "#440154", linewidth = 0.9) +
   annotate("point", x = 0, y = b0, size = 3, colour = "#440154") +
-  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 0.3, y = b0 - 0.55, hjust = 0, size = 3,
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 0.3, y = b0 - 0.55, hjust = 0, size = 3.6,
            label = sprintf("Intercept = %.2f", b0)) +
   annotate("segment", x = 2, xend = 4, y = b0 + 2 * b1, yend = b0 + 2 * b1,
            linetype = "dashed") +
   annotate("segment", x = 4, xend = 4, y = b0 + 2 * b1, yend = b0 + 4 * b1,
            linetype = "dashed") +
-  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 4.2, y = b0 + 3 * b1, hjust = 0, size = 3,
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 4.2, y = b0 + 3 * b1, hjust = 0, size = 3.6,
            label = sprintf("Slope = %.2f per mg/L
 (rise of %.2f in 2 mg/L)", b1, 2 * b1)) +
   annotate("point", x = lc, y = 0, size = 3, shape = 21, fill = "white") +
@@ -83,15 +83,15 @@ pb <- ggplot(curve_df, aes(concentration, plogis(logit))) +
              position = position_jitter(width = 0.12, height = 0, seed = 1)) +
   geom_line(colour = "#440154", linewidth = 0.9) +
   annotate("point", x = 0, y = plogis(b0), size = 3, colour = "#440154") +
-  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 0.3, y = plogis(b0) + 0.2, hjust = 0, size = 3,
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = 0.3, y = plogis(b0) + 0.2, hjust = 0, size = 3.6,
            label = sprintf("plogis(intercept) = %.2f", plogis(b0))) +
   annotate("segment", x = lc, xend = lc, y = 0, yend = 0.5, linetype = "dashed") +
   annotate("point", x = lc, y = 0.5, size = 3, shape = 21, fill = "white") +
-  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = lc + 0.25, y = 0.42, hjust = 0, size = 3,
+  annotate("label", label.size = 0, fill = "white", alpha = 0.85, x = lc + 0.25, y = 0.42, hjust = 0, size = 3.6,
            label = sprintf("LC50 = %.1f mg/L", lc)) +
   scale_y_continuous(limits = c(0, 1)) +
   labs(x = "Concentration (mg/L)", y = "Probability of death", title = "(b) Probability scale")
-pa + pb
+pa / pb
 
 plogis(coef(m_mort)[1])
 exp(coef(m_mort)[2])

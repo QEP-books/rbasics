@@ -1,111 +1,98 @@
-# Study 6. Mesocosm experiment ------------------------------------------------
+# Study 6. Mesocosm experiment with the fungicide azoxystrobin (real data) ----
 #
-# Design: 16 outdoor tanks (mesocosms) arranged in a 4 x 4 grid. A 2 x 2
-# factorial design, randomised to the tanks: nutrients (control or added) and
-# pesticide (control or applied), four tanks per combination. The pesticide
-# was applied once, on day 0; nutrients were added weekly from day 0. Tanks
-# were sampled on days -7 (before the treatments), 7, 14, 28, 42 and 56.
-# Three tables: the tanks and their treatments; the environmental
-# conditions of each tank and date; the zooplankton counted in a 2-L sample
-# of each tank and date, for three groups (Daphnia, copepods and rotifers).
-# Mechanism: the pesticide reduces Daphnia sharply after the application and
-# the populations recover over the following weeks; copepods are less
-# sensitive; rotifers increase while Daphnia are scarce. Nutrients increase
-# all groups and chlorophyll. Tanks differ persistently, and each tank also
-# drifts from date to date in a way that carries over to the next date
-# (temporal autocorrelation).
-# Observations: negative binomial counts.
+# Source: Amador P, Vega C, Navarro Pacheco NI, Moratalla-López J, Palacios J,
+# Crettaz Minaglia MC, López I, Díaz M, Rico A (2024). Effects of the fungicide
+# azoxystrobin in two habitats representative of Mediterranean coastal
+# wetlands: a mesocosm experiment. Aquatic Toxicology 267, 106828.
+# https://doi.org/10.1016/j.aquatox.2023.106828
+# Licence of the data: CC BY 4.0, with the citation of the article.
 #
-# Simulated values: a hypothetical mechanism, not evidence about any chemical.
+# Unlike the other five studies, these data are not simulated: nobody knows
+# the mechanism that produced them.
+#
+# Design: 24 outdoor mesocosms (1230 L) in the Albufera Natural Park
+# (Valencia, Spain) with the communities of two habitats, a eutrophic lake and
+# a water spring. In each habitat, three mesocosms were controls and three
+# received each concentration of azoxystrobin (2, 20 and 200 µg/L), applied
+# twice: on day 0 and on day 14. Samples were taken on day -7 (before the
+# first application) and on days 7, 21, 35 and 56.
+#
+# The raw files are distributed with the R package bmassa (data set
+# "azoxystrobin"), which keeps them as they were entered: one row per sample
+# and one column per taxon. To run this script, install it first:
+#   install.packages("remotes")
+#   remotes::install_github("STABLE-uv/bmassa")
+# The book reads only the files written in data/, so readers do not need it.
+#
+# Three tables are written:
+#   mesocosm_tanks.csv      one row per mesocosm: its habitat and concentration
+#   mesocosm_plankton.csv   one row per mesocosm and date: total phytoplankton
+#                           (cells/mL) and total zooplankton (individuals/L)
+#   mesocosm_abundance.csv  one row per mesocosm, date and taxon with at least
+#                           one individual: macroinvertebrates caught in the
+#                           two traps of the mesocosm. Zeros are not stored, as
+#                           in many field databases.
+# The three macroinvertebrate taxa are the backswimmer Micronecta scholtzi
+# (column "Micronecta" of the raw file), the non-biting midges (Chironomidae:
+# the sum of Chironomini, Orthocladiinae and Tanytarsini) and the amphipod
+# Echinogammarus sp.
 
-set.seed(606)
+dir_raw <- system.file("extdata", "azoxystrobin", package = "bmassa")
+stopifnot("Install bmassa first (see the top of this script)" = nzchar(dir_raw))
 
-# ---- Design -------------------------------------------------------------------
-tank_names <- sprintf("T%02d", 1:16)
-position   <- paste0(rep(c("A", "B", "C", "D"), each = 4), rep(1:4, times = 4))
-treatment_combination <- sample(rep(c("C", "N", "P", "NP"), each = 4))
-nutrients <- ifelse(treatment_combination %in% c("N", "NP"), "added", "control")
-pesticide <- ifelse(treatment_combination %in% c("P", "NP"), "applied", "control")
-tanks <- data.frame(tank = tank_names, position = position,
-                    nutrients = nutrients, pesticide = pesticide,
-                    volume_l = 1000)
+design <- read.csv(file.path(dir_raw, "design.csv"))
+phyto  <- read.csv(file.path(dir_raw, "phytoplankton.csv"), check.names = FALSE)
+zoo    <- read.csv(file.path(dir_raw, "zooplankton.csv"), check.names = FALSE)
+macro  <- read.csv(file.path(dir_raw, "macroinvertebrates.csv"), check.names = FALSE)
 
-days    <- c(-7, 7, 14, 28, 42, 56)
-n_tanks <- length(tank_names)
-n_days  <- length(days)
-
-# One row per tank and date
-tank_row <- rep(1:n_tanks, each = n_days)
-day      <- rep(days, times = n_tanks)
-after    <- as.numeric(day > 0)
-nut      <- as.numeric(nutrients[tank_row] == "added")
-pest     <- as.numeric(pesticide[tank_row] == "applied")
-
-# ---- Mechanism ------------------------------------------------------------------
-true_mesocosm <- list(
-  daphnia_ref   = 40,     # expected Daphnia per 2-L sample before treatment
-  daphnia_trend = 0.004,  # seasonal change in log mean per day
-  nutrients     = 0.4,    # log ratio added / control after day 0
-  pesticide_max = -2.0,   # log ratio applied / control just after application
-  recovery_days = 18,     # e-folding time of the recovery (days)
-  sd_tank       = 0.25,   # SD of persistent tank effects (log scale)
-  sd_drift      = 0.30,   # SD of the date-to-date drift of each tank
-  rho           = 0.6,    # correlation of the drift between consecutive dates
-  theta         = 8       # negative binomial dispersion (size)
+# ---- Tanks -------------------------------------------------------------------------
+# Codes of the raw files: W = eutrophic lake, S = water spring. In the book the
+# tanks are named by habitat (L, S), concentration and replicate, e.g. "L-20-2".
+habitat_code <- c(W = "L", S = "S")
+tanks <- data.frame(
+  tank          = paste(habitat_code[design$treatment], design$concentration_ug_L,
+                        design$replicate, sep = "-"),
+  habitat       = ifelse(design$habitat == "eutrophic_lake", "lake", "spring"),
+  concentration = design$concentration_ug_L,
+  replicate     = design$replicate,
+  volume_l      = design$volume_L
 )
-# Effect of the pesticide on log(Daphnia) on each date
-pesticide_effect <- true_mesocosm$pesticide_max * exp(-day / true_mesocosm$recovery_days) * after
+tanks <- tanks[order(tanks$habitat, tanks$concentration, tanks$replicate), ]
 
-tank_effect <- rnorm(n_tanks, mean = 0, sd = true_mesocosm$sd_tank)
-
-# Autocorrelated drift within each tank (a first-order autoregressive process)
-drift <- numeric(length(day))
-for (i in seq_along(day)) {
-  if (i == 1 || tank_row[i] != tank_row[i - 1]) {
-    drift[i] <- rnorm(1, mean = 0, sd = true_mesocosm$sd_drift)
-  } else {
-    drift[i] <- true_mesocosm$rho * drift[i - 1] +
-      rnorm(1, mean = 0, sd = true_mesocosm$sd_drift * sqrt(1 - true_mesocosm$rho^2))
-  }
+# The raw files have no tank identifier: within a date, habitat and
+# concentration, the three rows are replicates 1 to 3, always in the same order.
+tank_of <- function(d) {
+  replicate <- ave(d$Day, d$Day, d$Treatment, d$Concentration, FUN = seq_along)
+  paste(habitat_code[d$Treatment], d$Concentration, replicate, sep = "-")
 }
+taxa_cols <- function(d) setdiff(names(d), c("Day", "Treatment", "Concentration"))
 
-log_daphnia <- log(true_mesocosm$daphnia_ref) + true_mesocosm$daphnia_trend * day +
-  true_mesocosm$nutrients * nut * after + pest * pesticide_effect +
-  tank_effect[tank_row] + drift
-log_copepods <- log(25) + 0.3 * nut * after - 0.6 * pest * exp(-day / 25) * after +
-  0.8 * tank_effect[tank_row] + rnorm(length(day), 0, 0.2)
-log_rotifers <- log(60) + 0.5 * nut * after + 0.7 * pest * after * (day <= 28) +
-  rnorm(n_tanks, 0, 0.2)[tank_row] + rnorm(length(day), 0, 0.25)
-
-# ---- Observations: zooplankton ---------------------------------------------------
-abundance <- data.frame(
-  tank  = rep(tank_names[tank_row], times = 3),
-  day   = rep(day, times = 3),
-  taxon = rep(c("Daphnia", "Copepoda", "Rotifera"), each = length(day)),
-  count = c(rnbinom(length(day), mu = exp(log_daphnia), size = true_mesocosm$theta),
-            rnbinom(length(day), mu = exp(log_copepods), size = 6),
-            rnbinom(length(day), mu = exp(log_rotifers), size = 4))
+# ---- Plankton ----------------------------------------------------------------------
+plankton <- data.frame(
+  tank          = tank_of(phyto),
+  day           = phyto$Day,
+  phytoplankton = round(rowSums(phyto[taxa_cols(phyto)])),
+  zooplankton   = round(rowSums(zoo[taxa_cols(zoo)]), 1)
 )
-# The Daphnia sample of tank T07 on day 28 was lost
-abundance <- abundance[!(abundance$tank == "T07" & abundance$day == 28 &
-                           abundance$taxon == "Daphnia"), ]
+stopifnot(identical(tank_of(phyto), tank_of(zoo)))
+plankton <- plankton[order(plankton$tank, plankton$day), ]
 
-# ---- Observations: environmental conditions ----------------------------------------
-date_temperature <- c(17.8, 19.1, 20.4, 22.0, 23.1, 22.5)
-environment <- data.frame(
-  tank        = tank_names[tank_row],
-  day         = day,
-  temperature = round(date_temperature[match(day, days)] + rnorm(length(day), 0, 0.3), 1),
-  ph          = round(8.1 + 0.3 * nut * after + rnorm(length(day), 0, 0.1), 2),
-  oxygen      = round(9 - 0.04 * (day + 7) + 0.6 * nut * after + rnorm(length(day), 0, 0.4), 1),
-  chlorophyll = round(exp(log(5) + 0.8 * nut * after +
-                            0.5 * pest * after * exp(-day / 30) +
-                            rnorm(length(day), 0, 0.3)), 1)
-)
-# The chlorophyll sample of tank T12 on day 42 could not be analysed
-environment$chlorophyll[environment$tank == "T12" & environment$day == 42] <- NA
+# ---- Macroinvertebrates --------------------------------------------------------------
+macro$Chironomidae <- macro$Chironomini + macro$Orthocladineae + macro$Tanytarsini
+selected <- c("Micronecta scholtzi" = "Micronecta",
+              "Chironomidae"        = "Chironomidae",
+              "Echinogammarus"      = "Echinogammarus")
+abundance <- do.call(rbind, lapply(names(selected), function(taxon) {
+  data.frame(tank = tank_of(macro), day = macro$Day, taxon = taxon,
+             count = macro[[selected[[taxon]]]])
+}))
+abundance <- abundance[abundance$count > 0, ]
+abundance <- abundance[order(abundance$tank, abundance$day, abundance$taxon), ]
+
+stopifnot(nrow(tanks) == 24, nrow(plankton) == 120,
+          all(plankton$tank %in% tanks$tank), all(abundance$tank %in% tanks$tank))
 
 dir.create("data", showWarnings = FALSE)
 write.csv(tanks, "data/mesocosm_tanks.csv", row.names = FALSE)
-write.csv(environment, "data/mesocosm_environment.csv", row.names = FALSE)
+write.csv(plankton, "data/mesocosm_plankton.csv", row.names = FALSE)
 write.csv(abundance, "data/mesocosm_abundance.csv", row.names = FALSE)

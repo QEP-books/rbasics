@@ -67,7 +67,10 @@ mean(simulated_var >= observed_var)
 disp_ratio <- observed_var / mean(simulated_var)
 
 res_repro <- simulateResiduals(m_repro, n = 1000, seed = 1)
-plot(res_repro)
+# plot(res_repro) draws the same two panels side by side
+par(mfrow = c(2, 1))     # the two panels one above the other
+plotQQunif(res_repro)
+plotResiduals(res_repro)
 
 testDispersion(res_repro, plot = FALSE)
 testZeroInflation(res_repro, plot = FALSE)
@@ -87,7 +90,9 @@ m_veg <- glmmTMB(stems ~ n100 + grazing + offset(log(area)) + (1 | site),
 summary(m_veg)
 
 res_veg <- simulateResiduals(m_veg, n = 1000, seed = 1)
-plot(res_veg)
+par(mfrow = c(2, 1))     # the two panels one above the other
+plotQQunif(res_veg)
+plotResiduals(res_veg)
 
 cbind(glm_est = fixef(m_veg_glm)$cond, glmm_est = fixef(m_veg)$cond,
       glm_se = sqrt(diag(vcov(m_veg_glm)$cond)),
@@ -122,25 +127,3 @@ ggplot(new_conc, aes(x = concentration)) +
   geom_point(data = mortality, aes(y = dead / exposed, colour = batch),
              position = position_jitter(width = 0.15, height = 0)) +
   labs(x = "Concentration (mg/L)", y = "Probability of death", colour = "Batch")
-
-# ---- A real data set: ticks on grouse chicks -------------------------------
-
-data(grouseticks, package = "lme4")
-str(grouseticks)
-grouseticks |>
-  summarise(chicks = n(), broods = n_distinct(BROOD),
-            locations = n_distinct(LOCATION), zeros = mean(TICKS == 0))
-
-m_tick_p <- glmmTMB(TICKS ~ YEAR + cHEIGHT + (1 | BROOD) + (1 | LOCATION),
-                    family = poisson, data = grouseticks)
-m_tick_nb <- glmmTMB(TICKS ~ YEAR + cHEIGHT + (1 | BROOD) + (1 | LOCATION),
-                     family = nbinom2, data = grouseticks)
-AIC(m_tick_p, m_tick_nb)
-
-res_tick <- simulateResiduals(m_tick_nb, n = 1000, seed = 1)
-plot(res_tick)
-
-summary(m_tick_nb)
-
-# Values used in the text of the book
-bt <- fixef(m_tick_nb)$cond

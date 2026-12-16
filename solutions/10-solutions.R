@@ -25,10 +25,11 @@ colMeans(t(replicate(2000, simulate_habitats(sd_site = 0.3))) < 0.05)
 # of plants exceeds 5 %; the analysis of site means stays at or below 5 %.
 
 # 3. Find the error --------------------------------------------------------------
-# The 48 samples per treatment come from 8 tanks sampled 6 times: they are
-# repeated measures, not replicates. A valid simple comparison uses one value
-# per tank, e.g. the mean log count after day 0, compared between the 8 + 8
-# tanks (or a mixed model with tank as a random effect, Chapter 15).
+# The 30 samples per treatment come from 6 mesocosms (3 per habitat) sampled 5
+# times: they are repeated measures, not replicates, and the two habitats are
+# mixed. A valid simple comparison uses one value per mesocosm, e.g. the mean
+# log(count + 1) after day 0, compared between the 3 + 3 mesocosms of each
+# habitat (or a mixed model with mesocosm as a random effect, Chapter 15).
 
 # 4. On your own -----------------------------------------------------------------
 # Reproduction: question: effect of concentration on offspring per brood;

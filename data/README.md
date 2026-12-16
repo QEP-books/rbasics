@@ -1,9 +1,16 @@
 # Data dictionary
 
-All files are simulated by the scripts in `data-raw/` (run
+Studies 1 to 5 are simulated by the scripts in `data-raw/` (run
 `source("data-raw/make-all.R")` from the project folder to rebuild them).
 They illustrate hypothetical mechanisms and are **not** evidence about any
-real species, site or chemical. Missing values are written `NA`.
+real species, site or chemical. Study 6 is real: the mesocosm experiment
+with the fungicide azoxystrobin of Amador P, Vega C, Navarro Pacheco NI,
+Moratalla-López J, Palacios J, Crettaz Minaglia MC, López I, Díaz M, Rico A
+(2024), *Aquatic Toxicology* 267, 106828,
+<https://doi.org/10.1016/j.aquatox.2023.106828>, licensed CC BY 4.0 (cite the
+article if you use the data). `data-raw/mesocosm.R` prepares its files from
+the raw data distributed with the R package bmassa. Missing values are
+written `NA`.
 
 ## plants.csv — Study 1, plants in the field (135 rows, one per plant)
 
@@ -64,38 +71,41 @@ real species, site or chemical. Missing values are written `NA`.
 
 Key: female + brood.
 
-## mesocosm_tanks.csv — Study 6, tanks (16 rows, one per tank)
+## mesocosm_tanks.csv — Study 6, mesocosms (24 rows, one per mesocosm)
 
 | Column | Meaning | Unit / values |
 |---|---|---|
-| tank | Tank code (key) | T01–T16 |
-| position | Position in the 4 × 4 grid | A1–D4 |
-| nutrients | Nutrient treatment | control, added |
-| pesticide | Pesticide treatment (applied on day 0) | control, applied |
-| volume_l | Volume of the tank | L |
+| tank | Mesocosm code (key): habitat, concentration, replicate | L-0-1 … S-200-3 |
+| habitat | Origin of the community | lake (eutrophic lake), spring (water spring) |
+| concentration | Nominal concentration of azoxystrobin (applied on days 0 and 14) | µg/L (0, 2, 20, 200) |
+| replicate | Replicate within habitat and concentration | 1–3 |
+| volume_l | Volume of water | L |
 
-## mesocosm_environment.csv — Study 6, conditions (96 rows, one per tank and date)
-
-| Column | Meaning | Unit / values |
-|---|---|---|
-| tank | Tank code | T01–T16 |
-| day | Day relative to the application | −7, 7, 14, 28, 42, 56 |
-| temperature | Water temperature | °C |
-| ph | pH | – |
-| oxygen | Dissolved oxygen | mg/L |
-| chlorophyll | Chlorophyll-a | µg/L (one sample lost: T12, day 42) |
-
-Key: tank + day.
-
-## mesocosm_abundance.csv — Study 6, zooplankton (287 rows, one per tank, date and taxon)
+## mesocosm_plankton.csv — Study 6, plankton (120 rows, one per mesocosm and date)
 
 | Column | Meaning | Unit / values |
 |---|---|---|
-| tank | Tank code | T01–T16 |
-| day | Day relative to the application | −7, 7, 14, 28, 42, 56 |
-| taxon | Zooplankton group | Daphnia, Copepoda, Rotifera |
-| count | Individuals in a 2-L sample | count |
+| tank | Mesocosm code | L-0-1 … S-200-3 |
+| day | Day relative to the first application | −7, 7, 21, 35, 56 |
+| phytoplankton | Total phytoplankton | cells/mL |
+| zooplankton | Total zooplankton | individuals/L |
 
-Key: tank + day + taxon. The Daphnia sample of T07 on day 28 was lost (the row
-is absent, not zero).
+Key: tank + day. Every sample taken has a row: this table is the list of samples.
 
+## mesocosm_abundance.csv — Study 6, macroinvertebrates (239 rows, one per mesocosm, date and taxon found)
+
+| Column | Meaning | Unit / values |
+|---|---|---|
+| tank | Mesocosm code | L-0-1 … S-200-3 |
+| day | Day relative to the first application | −7, 7, 21, 35, 56 |
+| taxon | Macroinvertebrate taxon | Micronecta scholtzi, Chironomidae (larvae), Echinogammarus |
+| count | Individuals caught in the two traps of the mesocosm | count |
+
+Key: tank + day + taxon. Only taxa that were found are recorded: a missing
+combination of mesocosm, date and taxon is a **zero**, not a lost sample
+(no sample was lost).
+
+## survey_s01.csv — the ten plants of Chapters 2–5
+
+Written by Chapter 5: plant, habitat, light (%), height (cm), flowering
+(TRUE/FALSE), height_m (m), site.

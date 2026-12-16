@@ -27,11 +27,12 @@ fit_design(3, 30)
 # three sites of thirty plants: information about groups comes from groups.
 
 # 3. Find the error --------------------------------------------------------------
-# (1) The random effect is day, not tank: the experimental unit, the tank, is
-#     ignored, and samples of the same tank are treated as independent. (2) day
-#     is also a fixed effect, so the same variable is used twice. The grouping
-#     variable should be tank: (1 | tank). log(count) also fails for zero counts
-#     and ignores the count nature of the data (Chapter 15 uses a GLMM).
+# (1) The random effect is day, not tank: the experimental unit, the mesocosm,
+#     is ignored, and samples of the same mesocosm are treated as independent.
+#     (2) day is also a fixed effect, so the same variable is used twice. The
+#     grouping variable should be tank: (1 | tank). log(count + 1) also ignores
+#     the count nature of the data, and habitat is missing from the model
+#     (Chapter 15 uses a negative binomial GLMM).
 
 # 4. On your own -----------------------------------------------------------------
 growth <- growth |> mutate(length4 = initial_length - 4)

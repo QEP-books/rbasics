@@ -16,26 +16,25 @@ book_table(data.frame(
             "Mesocosm"),
   predictor = c("Light (plant); habitat (site)", "Grazing (plot); nitrogen (plot)",
                 "Temperature, food (snail)", "Concentration (beaker)",
-                "Concentration (female)", "Nutrients, pesticide (tank)"),
+                "Concentration (female)", "Concentration (mesocosm); habitat (mesocosm)"),
   observation = c("Plant", "Plot", "Snail", "Organism, counted per beaker",
-                  "Brood", "Sample of a tank on a date"),
+                  "Brood", "Sample of a mesocosm on a date"),
   replicates = c("9 sites (3 per habitat)", "10 sites x 2 treatments",
                  "8 snails per combination", "5 beakers per concentration",
-                 "10 females per concentration", "4 tanks per combination"),
+                 "10 females per concentration", "3 mesocosms per concentration and habitat"),
   grouping = c("Site", "Site", "Block (incubator)", "Batch; beaker",
-               "Female", "Tank; date")),
+               "Female", "Mesocosm; date")),
   labels = c(study = "Study", predictor = "Predictor (unit at which it varies)",
              observation = "Observation", replicates = "Replicates",
              grouping = "Grouping"))
 
 plants <- read.csv("data/plants.csv")
 plants |> distinct(site, habitat) |> count(habitat)
-abundance <- read.csv("data/mesocosm_abundance.csv")
+plankton <- read.csv("data/mesocosm_plankton.csv")
 tanks <- read.csv("data/mesocosm_tanks.csv")
-abundance |>
-  filter(taxon == "Daphnia") |>
+plankton |>
   left_join(tanks, by = "tank") |>
-  group_by(nutrients, pesticide) |>
+  group_by(habitat, concentration) |>
   summarise(samples = n(), tanks = n_distinct(tank), .groups = "drop")
 
 # ---- Variation and uncertainty ---------------------------------------------

@@ -1,7 +1,7 @@
 # R Basics for Quantitative Ecology: companion materials
 
 Code, data and solutions of the book *R Basics for Quantitative Ecology:
-From First Steps to Generalized Linear Mixed Models in the Age of AI*, by
+Create, Explore and Model Your Own Data*, by
 Pablo Amador (collection *Quantitative Ecology in
 Practice*).
 
@@ -43,7 +43,7 @@ paths in the code are relative to this folder.
 |---|---|
 | `chapters/` | The code of each chapter (`01-starting.R` … `16-ai.R`), in the order of the book |
 | `solutions/` | Solutions to the exercises of each chapter |
-| `data-raw/` | The scripts that simulate the six studies of the book |
+| `data-raw/` | The scripts that create the data of the six studies |
 | `data/` | The data files they produce, and their dictionary (`data/README.md`) |
 | `R/_common.R` | Shared settings: colours, theme and table printing |
 | `install.R` | Installs the packages used in the book |
@@ -62,8 +62,17 @@ source("data-raw/make-all.R")
 ```
 
 The simulations use fixed seeds, so the files are identical on every
-computer. The data are simulated: they illustrate hypothetical mechanisms
-and are not evidence about any real species, site or chemical.
+computer. The data of studies 1 to 5 are simulated: they illustrate
+hypothetical mechanisms and are not evidence about any real species, site
+or chemical.
+
+Study 6 is real: the mesocosm experiment with the fungicide azoxystrobin of
+Amador et al. (2024), *Aquatic Toxicology* 267, 106828,
+<https://doi.org/10.1016/j.aquatox.2023.106828>. Its data are licensed CC BY
+4.0: if you use them, cite the article. `data-raw/mesocosm.R` shows how the
+files in `data/` were prepared from the raw data distributed with the R
+package [bmassa](https://github.com/STABLE-uv/bmassa); you do not need it to
+run the code of the book.
 
 ## Versions
 

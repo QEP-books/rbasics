@@ -8,7 +8,7 @@ authors:
 version: 1.0.0
 preferred-citation:
   type: book
-  title: "R Basics for Quantitative Ecology: From First Steps to Generalized Linear Mixed Models in the Age of AI"
+  title: "R Basics for Quantitative Ecology: Create, Explore and Model Your Own Data"
   authors:
     - family-names: Amador
       given-names: Pablo

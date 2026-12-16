@@ -11,17 +11,17 @@ source("R/_common.R")   # viridis colours, theme and print options
 # ---- The data --------------------------------------------------------------
 
 tanks <- read.csv("data/mesocosm_tanks.csv")
-environment <- read.csv("data/mesocosm_environment.csv")
+plankton <- read.csv("data/mesocosm_plankton.csv")
 abundance <- read.csv("data/mesocosm_abundance.csv")
-dim(tanks); dim(environment); dim(abundance)
+dim(tanks); dim(plankton); dim(abundance)
 head(tanks, 4)
-head(environment, 4)
+head(plankton, 4)
 head(abundance, 4)
 
 # ---- Why several tables ----------------------------------------------------
 
 tanks |> count(tank) |> filter(n > 1)
-environment |> count(tank, day) |> filter(n > 1)
+plankton |> count(tank, day) |> filter(n > 1)
 abundance |> count(tank, day, taxon) |> filter(n > 1)
 
 # ---- Joins -----------------------------------------------------------------
@@ -32,20 +32,20 @@ nrow(abundance); nrow(counts)
 head(counts, 3)
 
 counts <- counts |>
-  left_join(environment, by = c("tank", "day"))
+  left_join(plankton, by = c("tank", "day"))
 nrow(counts)
 names(counts)
 
 bad <- abundance |>
-  left_join(environment, by = "tank")
+  left_join(plankton, by = "tank")
 nrow(bad)
 
 # The next lines stop with an error on purpose: read the message.
 abundance |>
-  left_join(environment, by = "tank", relationship = "many-to-one")
+  left_join(plankton, by = "tank", relationship = "many-to-one")
 
-environment |>
-  anti_join(filter(abundance, taxon == "Daphnia"), by = c("tank", "day"))
+plankton |>
+  anti_join(filter(abundance, taxon == "Chironomidae"), by = c("tank", "day"))
 
 # ---- Long and wide formats -------------------------------------------------
 
@@ -53,37 +53,38 @@ wide <- abundance |>
   pivot_wider(names_from = taxon, values_from = count)
 dim(wide)
 head(wide, 3)
-wide |> filter(tank == "T07")
+
+wide <- abundance |>
+  pivot_wider(names_from = taxon, values_from = count, values_fill = 0)
+sum(is.na(wide))
 
 long <- wide |>
-  pivot_longer(cols = c(Daphnia, Copepoda, Rotifera),
+  pivot_longer(cols = c(Chironomidae, `Micronecta scholtzi`, Echinogammarus),
                names_to = "taxon", values_to = "count")
 nrow(long)
-sum(is.na(long$count))
+sum(long$count == 0)
 
 abundance_complete <- abundance |>
-  complete(tank, day, taxon)
+  complete(tank, day, taxon, fill = list(count = 0))
 nrow(abundance_complete)
-abundance_complete |> filter(is.na(count))
 
 # ---- Putting it together ---------------------------------------------------
 
-daphnia_summary <- counts |>
-  filter(taxon == "Daphnia") |>
-  group_by(nutrients, pesticide, day) |>
+chiro_summary <- abundance_complete |>
+  filter(taxon == "Chironomidae") |>
+  left_join(tanks, by = "tank", relationship = "many-to-one") |>
+  group_by(habitat, concentration, day) |>
   summarise(n_tanks = n(),
-            mean_daphnia = mean(count),
-            mean_chl = mean(chlorophyll, na.rm = TRUE),
+            mean_chiro = mean(count),
             .groups = "drop")
-daphnia_summary |>
-  select(-mean_chl) |>
-  pivot_wider(names_from = day, values_from = mean_daphnia,
-              id_cols = c(nutrients, pesticide)) |>
+chiro_summary |>
+  pivot_wider(names_from = day, values_from = mean_chiro,
+              id_cols = c(habitat, concentration)) |>
   mutate(across(where(is.numeric), round))
 
 # ---- Checks ----------------------------------------------------------------
 
 nrow(counts) == nrow(abundance)
 counts |> count(tank, day, taxon) |> filter(n > 1) |> nrow()
-sum(is.na(counts$nutrients))
-daphnia_summary |> filter(n_tanks != 4)
+sum(is.na(counts$habitat))
+chiro_summary |> filter(n_tanks != 3)

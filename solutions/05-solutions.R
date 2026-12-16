@@ -32,10 +32,11 @@ mean(as.numeric(as.character(growth$temperature)))   # 20
 
 # 4. On your own -----------------------------------------------------------------
 tanks <- read.csv("data/mesocosm_tanks.csv")
-environment <- read.csv("data/mesocosm_environment.csv")
+plankton <- read.csv("data/mesocosm_plankton.csv")
 abundance <- read.csv("data/mesocosm_abundance.csv")
-for (d in list(tanks, environment, abundance)) {
+for (d in list(tanks, plankton, abundance)) {
   print(dim(d)); str(d); print(colSums(is.na(d)))
 }
-16 * 6 * 3          # 288 rows expected
-nrow(abundance)     # 287: one sample is missing (Daphnia, T07, day 28)
+24 * 5 * 3          # 360 rows if every count were stored
+nrow(abundance)     # 239: only the taxa that were found are recorded; the
+                    # 121 missing combinations are zeros, not lost samples

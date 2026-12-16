@@ -77,20 +77,22 @@ ggplot(vegetation, aes(x = nitrogen, y = stems / area, colour = grazing)) +
 
 # ---- Trajectories through time ---------------------------------------------
 
-daphnia <- abundance |>
-  filter(taxon == "Daphnia") |>
+chiro <- abundance |>
+  complete(tank, day, taxon, fill = list(count = 0)) |>
+  filter(taxon == "Chironomidae") |>
   left_join(tanks, by = "tank") |>
-  mutate(treatment = paste("Nutrients:", nutrients, "| Pesticide:", pesticide))
-daphnia_mean <- daphnia |>
-  group_by(treatment, pesticide, day) |>
+  mutate(concentration = factor(concentration))
+chiro_mean <- chiro |>
+  group_by(habitat, concentration, day) |>
   summarise(count = mean(count), .groups = "drop")
-ggplot(daphnia, aes(x = day, y = count, colour = pesticide)) +
-  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
+ggplot(chiro, aes(x = day, y = count + 1, colour = concentration)) +
+  geom_vline(xintercept = c(0, 14), linetype = "dashed", colour = "grey50") +
   geom_line(aes(group = tank), alpha = 0.4) +
-  geom_line(data = daphnia_mean, linewidth = 1.1) +
-  facet_wrap(~ treatment) +
+  geom_line(data = chiro_mean, linewidth = 1.1) +
+  facet_wrap(~ habitat) +
   scale_y_log10() +
-  labs(x = "Day", y = "Daphnia per sample (log scale)", colour = "Pesticide") +
+  labs(x = "Day", y = "Chironomids + 1 (log scale)",
+       colour = "Azoxystrobin (µg/L)") +
   theme(legend.position = "bottom")
 
 # ---- Summaries with uncertainty --------------------------------------------
