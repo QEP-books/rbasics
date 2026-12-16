@@ -1,5 +1,7 @@
 # R Basics for Quantitative Ecology: companion materials
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25289097.svg)](https://doi.org/10.5281/zenodo.25289097)
+
 Code, data and solutions of the book *R Basics for Quantitative Ecology:
 Create, Explore and Model Your Own Data*, by
 Pablo Amador (collection *Quantitative Ecology in
@@ -89,4 +91,7 @@ their own licence, CC BY 4.0, and must be cited as described above.
 
 ## Citation
 
-See `CITATION.cff`.
+See `CITATION.cff`. The book: Amador P. *R Basics for Quantitative Ecology:
+Create, Explore and Model Your Own Data*. Quantitative Ecology in Practice,
+volume 1. València. ISBN 978-84-09-96746-9. The materials of the first
+edition are archived at Zenodo: <https://doi.org/10.5281/zenodo.25289097>.

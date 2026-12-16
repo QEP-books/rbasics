@@ -6,6 +6,7 @@ authors:
     given-names: Pablo
     affiliation: Universitat de València
 version: 1.0.0
+doi: 10.5281/zenodo.25289097
 preferred-citation:
   type: book
   title: "R Basics for Quantitative Ecology: Create, Explore and Model Your Own Data"
@@ -13,5 +14,6 @@ preferred-citation:
     - family-names: Amador
       given-names: Pablo
   collection-title: Quantitative Ecology in Practice
-  year: 2027
+  isbn: "978-84-09-96746-9"
+  year: 2026
 license: MIT
