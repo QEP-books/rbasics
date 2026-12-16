@@ -121,7 +121,8 @@ ggplot(plants, aes(x = light, y = height)) +
   geom_line(data = new_plants, aes(y = height)) +
   facet_wrap(~ habitat) +
   scale_y_log10() +
-  labs(x = "Light (%)", y = "Height (cm, log scale)", colour = "Site")
+  labs(x = "Light (%)", y = "Height (cm, log scale)", colour = "Site") +
+  theme(legend.position = "bottom")
 
 # ---- Checking the model ----------------------------------------------------
 

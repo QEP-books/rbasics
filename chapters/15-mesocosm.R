@@ -49,7 +49,8 @@ ggplot(chiro, aes(x = day, y = count + 1, colour = factor(concentration))) +
   facet_wrap(~ habitat) +
   scale_y_log10() +
   labs(x = "Day", y = "Chironomids + 1 (log scale)",
-       colour = "Azoxystrobin (µg/L)")
+       colour = "Azoxystrobin (µg/L)") +
+  theme(legend.position = "bottom")
 
 # ---- The model -------------------------------------------------------------
 

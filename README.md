@@ -81,6 +81,12 @@ The results printed in the book were produced with the package versions in
 in the last decimals of some models. To install a specific version of a
 package, use `remotes::install_version("glmmTMB", version = "x.y.z")`.
 
+## Licence
+
+The code is released under the MIT licence (see `LICENSE`): you may use,
+modify and share it, keeping the copyright notice. The data of study 6 keep
+their own licence, CC BY 4.0, and must be cited as described above.
+
 ## Citation
 
 See `CITATION.cff`.
